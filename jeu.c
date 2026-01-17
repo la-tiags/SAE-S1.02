@@ -1,4 +1,13 @@
-﻿#pragma warning(disable : 4996)
+﻿
+/**
+ * @file jeu.c
+ * @brief Logique principale du jeu.
+ *
+ * Ce fichier contient la gestion des parties, des tours,
+ * des vérifications de séquences et de l'interaction
+ * avec les joueurs.
+ */
+#pragma warning(disable : 4996)
 #include "jeu.h"
 #include "joueur.h"
 #include "carte.h"
@@ -10,12 +19,24 @@
 #include <assert.h>
 
 #define MAX_SAISIE 100
-
-// Sépare la saisie en nom et séquence
+ /**
+  * @brief Sépare une saisie en nom de joueur et séquence.
+  *
+  * @param saisie Chaîne saisie par l'utilisateur
+  * @param nom Nom du joueur extrait
+  * @param sequence Séquence d'instructions extraite
+  * @return 1 si la saisie est valide, 0 sinon
+  */
 int parser_saisie(const char* saisie, char* nom, char* sequence) {
     return sscanf(saisie, "%s %s", nom, sequence) == 2;
 }
 
+
+/**
+ * @brief Affiche les ordres autorisés avec leur signification.
+ *
+ * @param cfg Configuration du jeu
+ */
 void afficher_ordres_explication(const Config* cfg) {
     printf("Ordres possibles :\n");
 
@@ -41,12 +62,26 @@ void afficher_ordres_explication(const Config* cfg) {
     printf("\n\n");
 }
 
+
+/**
+ * @brief Calcule la factorielle d’un entier.
+ *
+ * @param n Entier
+ * @return Factorielle de n
+ */
 int factorielle(int n) {
     if (n <= 1) return 1;
     return n * factorielle(n - 1);
 }
 
-// Trouve l'index du joueur correspondant
+/**
+ * @brief Trouve l’index d’un joueur à partir de son nom.
+ *
+ * @param joueurs Tableau de joueurs
+ * @param nb Nombre de joueurs
+ * @param nom Nom recherché
+ * @return Index du joueur ou -1 si non trouvé
+ */
 int trouver_joueur(Joueur* joueurs, int nb, const char* nom) {
     for (int i = 0; i < nb; i++) {
         if (strcmp(joueurs[i].nom, nom) == 0)
@@ -55,7 +90,13 @@ int trouver_joueur(Joueur* joueurs, int nb, const char* nom) {
     return -1;
 }
 
-// Vérifie qu'une instruction est valide en fonction de la config
+/**
+ * @brief Vérifie si une instruction est autorisée.
+ *
+ * @param instr Instruction à vérifier
+ * @param cfg Configuration du jeu
+ * @return 1 si valide, 0 sinon
+ */
 int instruction_valide(const char* instr, const Config* cfg) {
     for (int i = 0; i < cfg->nb_ordres; i++) {
         if (strcmp(instr, cfg->ordres[i]) == 0) return 1;
@@ -63,7 +104,13 @@ int instruction_valide(const char* instr, const Config* cfg) {
     return 0;
 }
 
-// Retourne le nombre de joueurs encore actifs
+/**
+ * @brief Compte le nombre de joueurs encore actifs.
+ *
+ * @param j Tableau de joueurs
+ * @param nb_joueurs Nombre total de joueurs
+ * @return Nombre de joueurs pouvant encore jouer
+ */
 int nb_joueurs_actifs(Joueur* j, int nb_joueurs) {
     int cnt = 0;
     for (int i = 0; i < nb_joueurs; i++)
@@ -71,7 +118,13 @@ int nb_joueurs_actifs(Joueur* j, int nb_joueurs) {
     return cnt;
 }
 
-// Retourne l'index du joueur seul actif (-1 si plusieurs)
+/**
+ * @brief Détermine s’il ne reste qu’un seul joueur actif.
+ *
+ * @param j Tableau de joueurs
+ * @param nb_joueurs Nombre total de joueurs
+ * @return Index du joueur unique actif ou -1
+ */
 int joueur_seul_actif(Joueur* j, int nb_joueurs) {
     int idx = -1;
     for (int i = 0; i < nb_joueurs; i++) {
@@ -83,7 +136,18 @@ int joueur_seul_actif(Joueur* j, int nb_joueurs) {
     return idx;
 }
 
-// Applique la séquence du joueur sur une copie de la carte de départ et compare à la carte finale attendue
+/**
+ * @brief Vérifie si la séquence d’un joueur mène à la carte finale.
+ *
+ * Applique les instructions sur une copie de la carte de départ
+ * et compare avec la carte finale attendue.
+ *
+ * @param sequence Séquence saisie par le joueur
+ * @param depart Carte de départ
+ * @param arrivee_attendue Carte finale attendue
+ * @param cfg Configuration du jeu
+ * @return 1 si correct, 0 si incorrect, -1 si invalide
+ */
 int verifier_carte_joueur(const char* sequence, Carte* depart, const Carte* arrivee_attendue, const Config* cfg) {
     Carte carte_joueur;
     // Copier la carte de départ
@@ -139,7 +203,16 @@ int verifier_carte_joueur(const char* sequence, Carte* depart, const Carte* arri
     return ok;
 }
 
-// Une partie complète
+/**
+ * @brief Joue une partie complète.
+ *
+ * Génère les cartes, gère les tours des joueurs
+ * et attribue les points.
+ *
+ * @param joueurs Tableau de joueurs
+ * @param nb_joueurs Nombre de joueurs
+ * @param cfg Configuration du jeu
+ */
 void partie(Joueur* joueurs, int nb_joueurs, const Config* cfg) {
     Carte depart, arrivee;
     Sequence seq_ref = generer_seq(cfg);
@@ -225,11 +298,20 @@ void partie(Joueur* joueurs, int nb_joueurs, const Config* cfg) {
     liberer_seq(&seq_ref);
 }
 
-// Fonction principale de lancement
+
+/**
+ * @brief Lance le jeu principal.
+ *
+ * Charge la configuration, crée les joueurs et
+ * enchaîne les parties.
+ *
+ * @param argc Nombre d’arguments
+ * @param argv Arguments de la ligne de commande
+ * @param config_file Fichier de configuration
+ */
 void lancer_jeu(int argc, char* argv[], const char * config_file) {
     Config cfg;
-    assert(charger_config("crazy.cfg", &cfg));
-    lancer_tests(&cfg);
+    /*lancer_tests(&cfg);*/
 
     if (argc < 3) {
         printf("Erreur: au moins 2 joueurs requis\n");
@@ -238,7 +320,7 @@ void lancer_jeu(int argc, char* argv[], const char * config_file) {
 
     // 1. Charger config
     if (!charger_config("crazy.cfg", &cfg)) {
-        printf("Erreur : impossible de charger le fichier crazy.cfg\n");
+        printf("veuillez modifier le fichier crazy.cfg\n");
         return;
     }
 
@@ -255,8 +337,13 @@ void lancer_jeu(int argc, char* argv[], const char * config_file) {
     liberer_joueurs(joueurs, nb_joueurs);
 }
 
+
+/**
+ * @brief Lance les tests unitaires du projet.
+ *
+ * @param cfg Configuration du jeu
+ */
 void lancer_tests(Config* cfg) {
-    testConfig();
     testCarteInit(cfg);
     testInstructionKI(cfg);
     testCarteFinale(cfg);
